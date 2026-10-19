@@ -1921,8 +1921,12 @@ n
     const grid = document.querySelector(`.listings-grid[data-floor="${floor}"]`);
     grid.innerHTML = LISTINGS.filter(L => L.floor === floor).map(cardHtml).join('');
   }
-  renderGrid(2);
-  renderGrid(3);
+  // Cards are pre-rendered into the HTML so they exist without JavaScript.
+  // Re-render only if that markup is somehow absent.
+  if (!document.querySelector('.listings-grid[data-floor="2"] .listing')) {
+    renderGrid(2);
+    renderGrid(3);
+  }
 
   // ---------- Filter chips ----------
   const chips = document.querySelectorAll('.filter-bar .chip');
