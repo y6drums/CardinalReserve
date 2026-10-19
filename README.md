@@ -1,11 +1,11 @@
 # The Cardinal Reserve
 
-Marketing site for The Cardinal Reserve — a boutique short-term residence at
-No. 1 First Street, Owensboro, Kentucky.
+Marketing site for The Cardinal Reserve — twelve boutique short-term suites at
+700 Frederica Street, Owensboro, Kentucky.
 
 ## Running locally
 
-The site is static. A small Node server is included:
+The site is plain static HTML. A small Node server is included:
 
 ```bash
 node .claude/serve.js
@@ -21,55 +21,60 @@ preview configuration (`cardinal-reserve`).
 
 | File | Route | Contents |
 |---|---|---|
-| `index.html` | `/` | Hero, featured rooms, gallery, downtown preview |
-| `listings.html` | `/listings` | All 16 bookable listings, filterable by floor |
+| `index.html` | `/` | Hero, featured suites, gallery, downtown preview |
+| `listings.html` | `/listings` | All twelve suites, filterable by floor |
 | `explore.html` | `/explore` | Restaurants, bars, mornings, attractions |
 | `faq.html` | `/faq` | Guest FAQ |
 | `contact.html` | `/contact` | Inquiry form and host contact |
 
-## How these files are built
+Plus `sitemap.xml` and `robots.txt` at the root.
 
-Each page is a **self-contained bundle**, not hand-written HTML. The visible
-markup does not live in the file's `<body>` — it is stored as a JSON string
-inside `<script type="__bundler/template">` on line 384, and assets (fonts,
-logos, most images) are base64-encoded in `<script type="__bundler/manifest">`
-on line 372. On load, an inline script decodes the manifest into blob URLs,
-substitutes them into the template, and swaps the whole document.
+## Editing
 
-Editing therefore means decoding line 384, changing the string, and
-re-encoding it. Two details matter:
+Each page is ordinary HTML — open it and edit the markup directly.
 
-- **Slash escaping is per-file.** `listings.html` and `contact.html` encode
-  `</` as `<\/`; `index.html`, `explore.html`, and `faq.html` use `</`.
-  Using the wrong one produces a file that still parses as JSON but breaks the
-  page, because a stray `</script>` closes the tag early.
-- **The manifest uses compact separators** (`,` and `:` with no spaces) and
-  `ensure_ascii=False`; the template uses default separators.
+Two card lists are **pre-rendered into the HTML** so they exist without
+JavaScript (crawlers need to see them):
 
-Round-trip a file through decode/encode and compare against the original
-before writing — if it isn't byte-identical, the encoder settings are wrong.
+- `listings.html` — the twelve suite cards, inside each
+  `.listings-grid[data-floor]`
+- `explore.html` — the nineteen place cards, inside `#grid-eat`,
+  `#grid-drinks`, `#grid-morn`, `#grid-attr`
+
+Each page also keeps its source data (`LISTINGS`, `PLACES`) and its
+`cardHtml` / `placeHtml` template functions in a `<script>` near the bottom.
+**Changing the data alone will not change the page** — the render call runs
+only when the pre-rendered markup is missing. After editing the data, either
+update the matching card markup by hand, or delete the cards from the grid
+and reload so the script regenerates them, then paste the result back in.
+
+## Suites and booking
+
+Suite cards are driven by the `LISTINGS` array in `listings.html`. Each entry
+carries a Lodgify `rental-id`; the booking widget is configured once in a
+`:root` block (cardinal red, `#5e0001`), so pasted Lodgify snippets only need
+their rental ID — ignore the yellow default colours those snippets ship with.
 
 ## Images
 
-`Assets/` holds the originals, untouched:
+`Assets/` holds the originals plus the web-sized files the pages reference.
 
-- `Assets/HomeHero.png` — building exterior, homepage hero
-- `Assets/DowntownOwensboro.png` — downtown at sunset, Explore preview
-- `Assets/Grandview Cover.jpg` — Room No. 03 card
-- `Assets/Gallery/` — 12 interiors, homepage gallery
-- `Assets/Explore/` — 19 place photos
+- Page imagery is WebP, each file under 200 KB.
+- `Assets/HomeHero.jpg` stays JPEG: it is the `og:image`, and Facebook and
+  iMessage do not reliably render WebP link previews.
+- A few suite photographs stay JPEG because they are already smaller than
+  WebP can manage.
+- `Assets/Explore/web/` holds the 16:9 crops (1440x810) for the Explore cards.
+- Files named with a twelve-character hex stem were extracted from the old
+  bundles; the name is a content hash, so replacing one means updating the
+  reference too.
 
-`Assets/Explore/web/` holds derived 16:9 JPEGs (1440x810) that
-`explore.html` loads from disk at runtime. These are generated from the
-originals and are required for the Explore page to render.
+## SEO and analytics
 
-Homepage and listings imagery is inlined into the HTML bundles instead, which
-is why `index.html` is ~4 MB. Moving that imagery to disk alongside the
-Explore photos would cut it to roughly 400 KB.
-
-## Notes
-
-- Room No. 03 ("The Grandview") links to its live Airbnb listing; the other
-  15 listings have no URL yet and link to `#`.
-- Interior photography is watermarked "AP Imagery" — proof copies, not
-  licensed exports.
+- Titles, meta descriptions, headings, address and telephone number are in the
+  raw HTML. The site was previously a JavaScript bundle that unpacked itself in
+  the browser, which left crawlers with almost nothing; that is no longer true,
+  and it should stay that way.
+- Each page declares a canonical URL; `sitemap.xml` lists the same five URLs.
+- Fathom Analytics (site `VMKNJITP`) is loaded deferred on every page. Fathom
+  reports the canonical URL, so local testing shows up as production traffic.
