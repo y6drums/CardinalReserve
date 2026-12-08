@@ -1865,21 +1865,25 @@ body[data-hero-mode="light"] { --hero-dark: 0; }
   .location .info .key .v { font-family: var(--font-display); font-size: 16px; color: var(--fg-1); }
 
   /* Toast on submit */
-  .toast {
-    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%);
-    background: var(--cr-ink); color: var(--cr-cream);
-    padding: 16px 24px; border-radius: 12px;
-    border: 1px solid var(--cr-gold);
-    box-shadow: var(--shadow-3);
-    display: flex; align-items: center; gap: 14px;
-    z-index: 100;
-    opacity: 0; pointer-events: none;
-    transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
-  }
-  .toast.in { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(-8px); }
-  .toast .ic { width: 28px; height: 28px; border-radius: 999px; background: var(--cr-gold); color: var(--cr-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; }
-  .toast .body strong { display: block; color: var(--cr-gold); font-family: var(--font-display); font-style: italic; }
-  .toast .body span { font-size: 13px; color: var(--fg-on-dark-2); }
+  .form-sent[hidden] { display: none; }
+.form-sent {
+  display: flex; align-items: flex-start; gap: 14px;
+  margin-top: 22px; padding: 18px 20px;
+  background: var(--cr-ink); color: var(--cr-cream);
+  border: 1px solid var(--cr-gold); border-radius: 12px;
+}
+.form-sent .ic {
+  flex: none; width: 26px; height: 26px; border-radius: 999px;
+  background: var(--cr-gold); color: var(--cr-ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; line-height: 1;
+}
+.form-sent .body { display: flex; flex-direction: column; gap: 4px; }
+.form-sent strong { font-size: 15px; letter-spacing: 0.01em; }
+.form-sent span { font-size: 14px; color: var(--fg-on-dark-2); }
+.form-sent a { color: var(--cr-gold); }
+.form-sent.error { border-color: var(--cr-cardinal-current); }
+.form-sent.error .ic { background: var(--cr-cardinal-current); color: #fff; }
 
   @media (max-width: 1100px) {
     .contact-grid { grid-template-columns: 1fr; }
@@ -2048,6 +2052,21 @@ body[data-hero-mode="light"] { --hero-dark: 0; }
             <div class="note">By sending, you agree we'll get back by email or text — never a marketing list.</div>
             <button class="btn btn-primary" type="submit">Send note <span class="arrow">→</span></button>
           </div>
+
+          <div class="form-sent" id="formSent" role="status" aria-live="polite" hidden>
+            <div class="ic" aria-hidden="true">✓</div>
+            <div class="body">
+              <strong>Thank you — your form has been submitted.</strong>
+              <span>A host will reply by email or text within the hour.</span>
+            </div>
+          </div>
+          <div class="form-sent error" id="formError" role="status" aria-live="polite" hidden>
+            <div class="ic" aria-hidden="true">!</div>
+            <div class="body">
+              <strong>That didn't send.</strong>
+              <span>Please try again, or email <a href="mailto:contact@thecardinalreserve.com">contact@thecardinalreserve.com</a> directly.</span>
+            </div>
+          </div>
         </form>
       </div>
 
@@ -2103,49 +2122,7 @@ body[data-hero-mode="light"] { --hero-dark: 0; }
   </div>
 </section>
 
-<!-- Submit toast -->
-<div class="toast" id="toast">
-  <div class="ic">✓</div>
-  <div class="body">
-    <strong>Note received.</strong>
-    <span>A host will reply within the hour.</span>
-  </div>
-</div>
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer-top">
-      <div>
-        <img class="f-logo" src="Assets/198ef9fd0b36.svg" alt="The Cardinal Reserve">
-        <div class="addr">
-          No. 700 Frederica Street<br>Owensboro, Kentucky 42301<br>
-          <a href="tel:+12703142545">(270) 314-2545</a>
-        </div>
-      </div>
-      <div><h5>Visit</h5><ul>
-        <li><a href="/listings">All listings</a></li>
-        <li><a href="/contact">Group bookings</a></li>
-      </ul></div>
-      <div><h5>The Reserve</h5><ul>
-        <li><a href="/explore">Explore downtown</a></li>
-        <li><a href="/faq">FAQ</a></li>
-        <li><a href="/contact">Contact a host</a></li>
-        <li><a href="/faq">House rules</a></li>
-      </ul></div>
-      <div><h5>Stay in touch</h5><ul>
-        <li><a href="https://www.facebook.com/profile.php?id=61586850372555" target="_blank" rel="noreferrer">Facebook</a></li>
-        <li><a href="mailto:contact@thecardinalreserve.com">contact@thecardinalreserve.com</a></li>
-        <li><a href="tel:+12703142545">(270) 314-2545</a></li>
-      </ul></div>
-    </div>
-    <div class="footer-bottom">
-      <span>© 2026 The Cardinal Reserve · Owensboro, KY</span>
-      <div class="social">
-        <a href="https://www.facebook.com/profile.php?id=61586850372555" target="_blank" rel="noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg> Facebook</a>
-        <a href="mailto:contact@thecardinalreserve.com"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg> Email</a>
-      </div>
-    </div>
-  </div>
 </footer>
 
 <script src="Assets/a61563e9a359.js"></script>
@@ -2162,11 +2139,12 @@ body[data-hero-mode="light"] { --hero-dark: 0; }
   radios.forEach(r => r.addEventListener('change', updateSections));
   updateSections();
 
-  // Submit handler — show toast, reset
+  // Submit handler — reveal the inline confirmation, reset
   document.getElementById('contactForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
-    const toast = document.getElementById('toast');
+    const sent = document.getElementById('formSent');
+    const error = document.getElementById('formError');
     const btn = form.querySelector('button[type="submit"]');
     const originalBtn = btn ? btn.innerHTML : '';
     if (btn) { btn.disabled = true; btn.innerHTML = 'Sending…'; }
@@ -2178,12 +2156,15 @@ body[data-hero-mode="light"] { --hero-dark: 0; }
         body: JSON.stringify(data),
       });
       if (!r.ok) throw new Error('Send failed');
-      toast.classList.add('in');
-      setTimeout(() => toast.classList.remove('in'), 3800);
+      sent.hidden = false;
+      error.hidden = true;
       form.reset();
       updateSections();
+      sent.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (err) {
-      alert('Sorry — the message did not send. Please try again, or email contact@thecardinalreserve.com directly.');
+      error.hidden = false;
+      sent.hidden = true;
+      error.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } finally {
       if (btn) { btn.disabled = false; btn.innerHTML = originalBtn; }
     }
